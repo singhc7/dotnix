@@ -190,6 +190,7 @@
 
     casks = [
       "antigravity"
+      "adobe-acrobat-pro"
       "karabiner-elements"
       "keepassxc"
       "kitty"
