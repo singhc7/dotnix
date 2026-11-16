@@ -440,6 +440,9 @@
     pre-commit
     gh # GitHub CLI for managing PRs and issues from my terminal
 
+    # --- Android tools ---
+    android-tools
+
     # --- Downloads & media (mirrors Brewfile) ---
     aria2 # multi-connection downloader
     yt-dlp # YouTube / video downloader
@@ -488,7 +491,7 @@
     nh # My modern CLI wrapper for rebuilds so I can see diffs easily
     nix-output-monitor # Prettier terminal output when building nix packages
     nvd # Package diff tool so I can see exactly what changed between system updates
-    pkgs.nixfmt # Official nix repo formatter
+    nixfmt # Official nix repo formatter
 
     # --- nixpkgs contributor toolkit ---------------------------------
     # My toolkit for contributing to the nixpkgs repository. These match what's in the
@@ -507,7 +510,6 @@
     nix-update # Auto-bump version + sha256 of a package
     nurl # Generate fetchFrom* expressions from URLs
     nix-init # Boilerplate generator for new packages
-    nixfmt-rfc-style # Official nixpkgs formatter (RFC 166)
     statix # Lints / suggests idiomatic Nix
     deadnix # Finds dead code in .nix files
     nix-tree # Interactive TUI for /nix/store closures
