@@ -562,6 +562,9 @@
     # --- Mail ---
     thunderbird # My preferred desktop email client
 
+    # --- AI agent hub ---
+    antigravity-hub # Google Antigravity desktop app (mirrors my macOS cask)
+
     # --- OPTIONAL: GUI apps ------------------------------------------
     # chromium
     # vscode
