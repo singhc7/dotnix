@@ -434,6 +434,8 @@
     # Rebuilding `nnn` with nerd icons. Using the Nix `.override` function is how I customize
     # compile-time flags like `withNerdIcons = true` to make it render icons properly.
     (nnn.override { withNerdIcons = true; })
+    mupdf # C based pdf renderer
+    kdePackages.okular # KDE pdf reader
 
     # --- Git tools (mirrors Brewfile) ---
     git
