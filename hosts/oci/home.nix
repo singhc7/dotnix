@@ -131,6 +131,6 @@
   # SYSTEM SETTINGS
   # ============================================================
   # This option defines the Home Manager release version to use for default settings.
-  # Since I'm on 26.05 stable branch now, I've set this to 26.05 to match.
-  home.stateVersion = "26.05";
+  # Since I'm on 26.11 stable branch now, I've set this to 26.11 to match.
+  home.stateVersion = "26.11";
 }
