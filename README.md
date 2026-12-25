@@ -27,12 +27,12 @@ Every host imports the same [home/default.nix](home/default.nix):
 - **Common CLI Suite** ([home/packages/cli.nix](home/packages/cli.nix)): `fd`, `ripgrep`, `pre-commit`, `gh`, `rclone`, `borgbackup`, `yamlfmt`, `htop`, archive tools, etc.
 
 ### Shared System Settings ([modules/shared/](modules/shared))
-- **Nix Daemon** ([nix.nix](modules/shared/nix.nix)): Flakes & modern CLI, automatic store optimization, weekly 14-day GC, `allowUnfree = true`.
-- **Fonts** ([fonts.nix](modules/shared/fonts.nix)): JetBrains Mono Nerd Font, Fira Code Nerd Font, Noto Fonts (Unicode, CJK, Color Emoji).
+- **Nix Daemon** ([nix.nix](modules/shared/nix.nix)): Flakes & modern CLI, weekly 14-day GC, `allowUnfree = true` (store optimisation is platform-specific: `auto-optimise-store` on Linux, scheduled `nix.optimise.automatic` on macOS).
+- **Fonts** ([fonts.nix](modules/shared/fonts.nix)): IBM Plex Mono, JetBrains Mono Nerd Font, Fira Code Nerd Font, Noto Fonts (Unicode, CJK, Color Emoji).
 
-### NixOS Laptop ([hosts/nixos/](hosts/nixos) + [modules/nixos/](modules/nixos))
-- **System**: `systemd-boot` (capped at 10 generations), `zram` swap (50% RAM, `zstd`), `systemd-oomd`, weekly SSD `fstrim`, `tlp` power management, Bluetooth auto-power, PipeWire audio, clean GNOME (default bloat excluded), `keyd` keyboard remapping, `nix-ld` for Mason LSP binaries, and Syncthing daemon + firewall rules.
-- **Desktop HM Layer**: Kitty, `mpv`, `mupdf`, `okular`, KeePassXC, Thunderbird, Antigravity Hub, GNOME Tweaks, `dconf-editor`, `android-tools`, GNOME keyring rclone unlock, and laptop `btop` CPU/GPU labels.
+### NixOS ([hosts/nixos/](hosts/nixos) + [modules/nixos/](modules/nixos))
+- **System**: Portable auto-detected hardware support ([hardware.nix](modules/nixos/hardware.nix): redistributable firmware, AMD + Intel microcode, broad initrd storage/VM drivers, automatic KVM loading), `systemd-boot` (capped at 10 generations), `zram` swap (50% RAM, `zstd`), `systemd-oomd`, weekly SSD `fstrim`, `tlp` power management, Bluetooth auto-power, PipeWire audio, clean GNOME (default bloat excluded), `keyd` keyboard remapping, `nix-ld` for Mason LSP binaries, and Syncthing daemon + firewall rules.
+- **Desktop HM Layer**: Kitty, `mpv` (auto-detected hwdec/display/audio), `mupdf`, `okular`, KeePassXC, Thunderbird, Antigravity Hub, `wl-clipboard`/`xclip`, GNOME Tweaks, `dconf-editor`, `android-tools`, and GNOME keyring rclone unlock.
 
 ### macOS Apple Silicon ([hosts/macbook/](hosts/macbook) + [modules/darwin/](modules/darwin))
 - **System**: Lix package manager, launchd weekly GC, declarative Homebrew casks (isolated to `~/Applications`: Antigravity, Adobe Acrobat Pro, Karabiner-Elements, KeePassXC, Kitty, LibreOffice, Thunderbird, Zen) and Syncthing Homebrew service.
@@ -52,8 +52,8 @@ Every host imports the same [home/default.nix](home/default.nix):
 ├── hosts/
 │   ├── nixos/
 │   │   ├── default.nix         # Host identity: hostname, locale, users, stateVersion
-│   │   ├── hardware-configuration.nix
-│   │   └── home.nix            # Laptop HM layer (Linux GUI apps, mpv, kitty, btop labels)
+│   │   ├── hardware-configuration.nix  # Disk mounts only (hardware auto-detection is in modules/nixos/hardware.nix)
+│   │   └── home.nix            # Desktop Linux HM layer (GUI apps, mpv, kitty)
 │   ├── macbook/
 │   │   ├── default.nix         # macOS host identity + primaryUser + stateVersion
 │   │   └── home.nix            # Mac HM layer (kitty config, ffmpeg, zrok)

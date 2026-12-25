@@ -5,14 +5,19 @@
 { pkgs, ... }:
 
 {
-  # Use Lix on macOS instead of upstream C++ Nix.
-  nix.package = pkgs.lix;
+  nix = {
+    # Use Lix on macOS instead of upstream C++ Nix.
+    package = pkgs.lix;
 
-  # Weekly GC via launchd (the darwin equivalent of NixOS's `nix.gc.dates`).
-  # `automatic` and `--delete-older-than 14d` come from modules/shared/nix.nix.
-  nix.gc.interval = {
-    Weekday = 0;
-    Hour = 0;
-    Minute = 0;
+    # Scheduled store optimisation via launchd (safer on APFS than auto-optimise-store).
+    optimise.automatic = true;
+
+    # Weekly GC via launchd (the darwin equivalent of NixOS's `nix.gc.dates`).
+    # `automatic` and `--delete-older-than 14d` come from modules/shared/nix.nix.
+    gc.interval = {
+      Weekday = 0;
+      Hour = 0;
+      Minute = 0;
+    };
   };
 }

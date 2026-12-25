@@ -19,22 +19,36 @@
 # modules/nixos/*, and everything in my $HOME lives in home/ (wired up via
 # Home Manager in flake.nix, with machine-specific bits in ./home.nix).
 
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   imports = [
-    ./hardware-configuration.nix
+    # Pure `nh os switch .` uses ./hardware-configuration.nix (pure flakes
+    # forbid reading outside the repo). On a brand-new NixOS machine before
+    # adding its own host directory, `nh os switch . -H nixos -- --impure`
+    # automatically picks up that machine's /etc/nixos/hardware-configuration.nix.
+    (
+      if (builtins ? currentSystem) && builtins.pathExists /etc/nixos/hardware-configuration.nix then
+        /etc/nixos/hardware-configuration.nix
+      else
+        ./hardware-configuration.nix
+    )
     ../../modules/nixos
   ];
 
-  networking.hostName = "nixos";
-  time.timeZone = "America/Winnipeg";
-  i18n.defaultLocale = "en_CA.UTF-8";
+  networking.hostName = lib.mkDefault "nixos";
+  time.timeZone = lib.mkDefault "America/Winnipeg";
+  i18n.defaultLocale = lib.mkDefault "en_CA.UTF-8";
 
   # ============================================================
   # USERS
   # ============================================================
-  users.users.chahat = {
+  users.users.${config.dotnix.user} = {
     isNormalUser = true;
     description = "Chahatpreet Singh";
     # `video` lets me change brightness without sudo. Add "docker"/"libvirtd"
@@ -49,7 +63,7 @@
     shell = pkgs.zsh;
 
     # Intentionally empty: my packages are declared by Home Manager in
-    # home/ (installed into /etc/profiles/per-user/chahat via useUserPackages).
+    # home/ (installed into /etc/profiles/per-user/<user> via useUserPackages).
   };
 
   # Initial install release; controls stateful defaults. Never bump this on

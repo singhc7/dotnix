@@ -16,9 +16,6 @@
     ../../home/programs/kitty.nix
   ];
 
-  home.username = "chahat";
-  home.homeDirectory = "/Users/chahat";
-
   home.packages = with pkgs; [
     ffmpeg # media conversion
     zrok # cloud tunneling / streaming

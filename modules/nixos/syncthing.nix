@@ -5,14 +5,18 @@
 # UI at http://localhost:8384. Kept as a NixOS system service for now;
 # candidate to move to HM `services.syncthing` so all hosts share one module.
 
-_:
+{ config, ... }:
 
+let
+  user = config.dotnix.user;
+  homeDir = config.users.users.${user}.home;
+in
 {
   services.syncthing = {
     enable = true;
-    user = "chahat";
-    dataDir = "/home/chahat";
-    configDir = "/home/chahat/.config/syncthing";
+    inherit user;
+    dataDir = homeDir;
+    configDir = "${homeDir}/.config/syncthing";
 
     # false = devices/folders I add in the web UI survive rebuilds. If true,
     # I'd have to declare every device/folder here or they get wiped.

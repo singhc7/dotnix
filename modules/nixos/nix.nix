@@ -5,6 +5,9 @@
 _:
 
 {
+  # Hard-link identical files in /nix/store (safe on Linux; macOS uses scheduled optimise).
+  nix.settings.auto-optimise-store = true;
+
   # Weekly GC on NixOS (darwin uses `nix.gc.interval` instead). The shared
   # module sets `automatic` and the `--delete-older-than 14d` retention.
   nix.gc.dates = "weekly";

@@ -55,23 +55,51 @@
           # If HM would overwrite an unmanaged file, back it up to *.hm-bak instead of failing.
           backupFileExtension = "hm-bak";
           extraSpecialArgs = { inherit inputs; };
-          users.${user} = import hostHome;
+          users.${user} =
+            { lib, pkgs, ... }:
+            {
+              imports = [ hostHome ];
+              home.username = lib.mkDefault user;
+              home.homeDirectory = lib.mkDefault (
+                if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${user}" else "/home/${user}"
+              );
+            };
         };
       };
+
+      # Reusable NixOS host builder. Adding a new Linux machine only requires
+      # a minimal hosts/<name>/ directory (disk mounts + hostName/stateVersion)
+      # and one entry below; `nh os switch .` auto-matches `$(hostname)`.
+      mkNixosHost =
+        {
+          hostDir,
+          user ? "chahat",
+          system ? "x86_64-linux",
+          homeModule ? (hostDir + "/home.nix"),
+        }:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit inputs; };
+          modules = [
+            hostDir
+            (
+              { lib, ... }:
+              {
+                dotnix.user = lib.mkDefault user;
+              }
+            )
+            home-manager.nixosModules.home-manager
+            (mkHomeModule user homeModule)
+          ];
+        };
     in
     {
       # ============================================================
       # LINUX (NixOS)
       # ============================================================
       # Build & activate (system + Home Manager): nh os switch .
-      nixosConfigurations."nixos" = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; };
-        modules = [
-          ./hosts/nixos
-          home-manager.nixosModules.home-manager
-          (mkHomeModule "chahat" ./hosts/nixos/home.nix)
-        ];
+      nixosConfigurations."nixos" = mkNixosHost {
+        hostDir = ./hosts/nixos;
       };
 
       # ============================================================

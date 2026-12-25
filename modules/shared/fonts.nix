@@ -9,7 +9,8 @@
 
 {
   fonts.packages = with pkgs; [
-    nerd-fonts.jetbrains-mono # my primary terminal font
+    ibm-plex.mono # IBM Plex Mono (used by Kitty)
+    nerd-fonts.jetbrains-mono # Nerd Font glyphs & backup terminal font
     nerd-fonts.fira-code # backup, in case I want to swap
     noto-fonts # broad Unicode coverage
     noto-fonts-cjk-sans # CJK characters

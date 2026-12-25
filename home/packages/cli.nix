@@ -30,10 +30,12 @@
 
       # --- General system utilities ---
       htop
+      lsof # used by zsh `ports` alias
       unzip
       zip
       p7zip # 7z support (my `extract` function depends on it)
       unrar # RAR support (my `extract` function calls this)
+      zstd # zst support (my `extract` function calls `unzstd`)
       curl
       wget
       file

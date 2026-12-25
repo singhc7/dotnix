@@ -76,11 +76,11 @@ _:
           --preview-window=right:60%)
       if [[ -n "$commits" ]]; then
         commit=$(echo "$commits" | grep -o "[a-f0-9]\{7\}" | head -1)
-        if command -v wl-copy >/dev/null 2>&1; then
+        if [[ -n "''${WAYLAND_DISPLAY:-}" ]] && command -v wl-copy >/dev/null 2>&1; then
           printf '%s' "$commit" | wl-copy
         elif command -v pbcopy >/dev/null 2>&1; then
           printf '%s' "$commit" | pbcopy
-        elif command -v xclip >/dev/null 2>&1; then
+        elif [[ -n "''${DISPLAY:-}" ]] && command -v xclip >/dev/null 2>&1; then
           printf '%s' "$commit" | xclip -in -selection clipboard
         fi
         echo "Copied $commit to clipboard"

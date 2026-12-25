@@ -36,22 +36,22 @@ _: {
       osd-border-size = 1;
 
       # - Hardware decoding -
-      # Explicitly use VAAPI to stop it from looking for NVIDIA (CUDA) drivers
-      hwdec = "vaapi";
+      # Auto-detect the best safe hardware decoder (VAAPI on AMD/Intel, NVDEC on
+      # NVIDIA, VideoToolbox on macOS) and fall back cleanly to software if needed.
+      hwdec = "auto-safe";
       vo = "gpu";
 
       # - Performance -
-      # Let mpv auto-select the best available (e.g. Vulkan or OpenGL)
+      # Auto-select graphics API (Vulkan/OpenGL) and windowing context (Wayland/X11/macOS).
       gpu-api = "auto";
-      gpu-context = "wayland";
+      gpu-context = "auto";
 
       # - Audio output driver -
-      # Uses the modern fedora audio server directly for lower latency and better mixing
-      ao = "pipewire";
+      # Omitting `ao` lets mpv auto-probe PipeWire -> PulseAudio -> ALSA (Linux)
+      # or CoreAudio (macOS) without hardcoding a single sound server.
 
       # - Youtube strict rules -
-      # COMMIT: Never stream AV1 (av01) on Linux. Forces VP9 or fallback to H264.
-      # This ensures hardware decoding (VAAPI) is always utilized for 4K.
+      # Prefer VP9/H264 over AV1 for broad hardware-decode compatibility.
       ytdl-format = "bestvideo[vcodec!=?av01]+bestaudio/best";
     };
     # Music profile

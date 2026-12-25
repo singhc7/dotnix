@@ -2,8 +2,7 @@
 # Copyright (C) 2026  Chahatpreet Singh <c@chahat.dev>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Portable settings live here; hardware-specific labels (custom_cpu_name,
-# custom_gpu_name*) are layered in hosts/<name>/home.nix.
+# Portable settings; CPU and GPU names are auto-detected per machine.
 
 _:
 
@@ -71,11 +70,11 @@ _:
       base_10_sizes = false;
       show_cpu_freq = true;
       freq_mode = "first";
-      show_gpu_info = "On";
+      show_gpu_info = "Auto";
       nvml_measure_pcie_speeds = true;
       rsmi_measure_pcie_speeds = true;
       gpu_mirror_graph = true;
-      shown_gpus = "nvidia amd";
+      shown_gpus = "nvidia amd intel";
 
       # --- Memory & disks ---
       disks_filter = "";

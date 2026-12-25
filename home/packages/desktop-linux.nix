@@ -9,6 +9,10 @@
 
 {
   home.packages = with pkgs; [
+    # --- Clipboard (Wayland + X11 fallback for Neovim, tmux, fzf) ---
+    wl-clipboard
+    xclip
+
     # --- Media & documents ---
     mupdf # lightweight C PDF renderer
     kdePackages.okular # KDE PDF reader

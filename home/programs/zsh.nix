@@ -189,6 +189,10 @@
           fi
           if [[ -f /etc/NIXOS ]] || command -v nixos-rebuild >/dev/null 2>&1; then
             _PKG_HOST_CACHE=nixos
+          elif [[ "$OSTYPE" == darwin* ]] && command -v darwin-rebuild >/dev/null 2>&1; then
+            _PKG_HOST_CACHE=darwin
+          elif command -v home-manager >/dev/null 2>&1; then
+            _PKG_HOST_CACHE=home-manager
           elif command -v pacman >/dev/null 2>&1; then
             _PKG_HOST_CACHE=pacman
           else
@@ -207,9 +211,16 @@
         }
 
         upsystem() {
+          local flake="''${1:-.}"
           case "$(_pkg_host)" in
           nixos)
-            sudo nixos-rebuild switch --upgrade
+            nh os switch --update "$flake"
+            ;;
+          darwin)
+            nh darwin switch --update "$flake"
+            ;;
+          home-manager)
+            nh home switch --update "$flake"
             ;;
           pacman)
             _pacman_preflight || return
@@ -220,7 +231,7 @@
             fi
             ;;
           *)
-            echo "upsystem: no supported package manager (NixOS or pacman) found." >&2
+            echo "upsystem: no supported package manager (NixOS, nix-darwin, Home Manager, or pacman) found." >&2
             return 1
             ;;
           esac
@@ -228,9 +239,13 @@
 
         clsystem() {
           case "$(_pkg_host)" in
-          nixos)
-            sudo nix-collect-garbage -d || return 1
-            sudo nix store optimise
+          nixos | darwin)
+            nh clean all || return 1
+            nix store optimise
+            ;;
+          home-manager)
+            nh clean user || return 1
+            nix store optimise
             ;;
           pacman)
             _pacman_preflight || return
@@ -244,7 +259,7 @@
             sudo pacman -Sc
             ;;
           *)
-            echo "clsystem: no supported package manager (NixOS or pacman) found." >&2
+            echo "clsystem: no supported package manager (NixOS, nix-darwin, Home Manager, or pacman) found." >&2
             return 1
             ;;
           esac

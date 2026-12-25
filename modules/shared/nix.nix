@@ -19,10 +19,9 @@ _:
     "flakes"
   ];
 
-  # Hard-link identical files in /nix/store. Tiny build-time cost, big savings.
-  nix.settings.auto-optimise-store = true;
-
   # GC is automatic everywhere; I keep 14 days of generations as my rollback net.
+  # Store optimisation is platform-specific (auto-optimise-store on Linux,
+  # scheduled nix.optimise.automatic on macOS to avoid APFS hardlink issues).
   nix.gc.automatic = true;
   nix.gc.options = "--delete-older-than 14d";
 
