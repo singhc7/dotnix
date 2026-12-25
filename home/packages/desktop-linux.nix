@@ -13,7 +13,6 @@
     kitty # primary terminal emulator
 
     # --- Media & documents ---
-    mpv # media player (IINA on macOS)
     mupdf # lightweight C PDF renderer
     kdePackages.okular # KDE PDF reader
 

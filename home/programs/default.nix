@@ -9,5 +9,8 @@ _:
 {
   imports = [
     ./direnv.nix
+    ./tealdeer.nix
+    ./aria2.nix
+    ./mpv.nix
   ];
 }

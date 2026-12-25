@@ -23,7 +23,6 @@
       zoxide # smart cd (`z`)
       bat # cat with syntax highlighting
       eza # modern `ls` my aliases depend on
-      tealdeer # tldr client
       # `.override` flips compile-time flags: nerd icons for nnn.
       (nnn.override { withNerdIcons = true; })
 
@@ -34,7 +33,6 @@
       delta # diff pager used by my gitconfig
 
       # --- Downloads & media ---
-      aria2 # multi-connection downloader
       yt-dlp # video downloader
 
       # --- Cloud & backup ---
