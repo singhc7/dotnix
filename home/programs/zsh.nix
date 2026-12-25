@@ -115,6 +115,9 @@
       rctree = "rclone tree";
       rccheck = "rclone check -P";
       rcsize = "rclone size";
+
+      # --- Utility ---
+      cl = "clear";
     };
 
     initContent = lib.mkMerge [
