@@ -10,10 +10,18 @@
   imports = [
     ../../home
     ../../home/packages/desktop-linux.nix
+    ../../home/programs/kitty.nix
   ];
 
   home.username = "chahat";
   home.homeDirectory = "/home/chahat";
+
+  # Laptop-specific hardware labels for btop
+  programs.btop.settings = {
+    custom_cpu_name = "Ryzen 7 4800H";
+    custom_gpu_name0 = "Vega iGPU";
+    custom_gpu_name1 = "RX 5500M";
+  };
 
   home.packages = with pkgs; [
     android-tools # adb/fastboot for my phone

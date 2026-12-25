@@ -9,9 +9,6 @@
 
 {
   home.packages = with pkgs; [
-    # --- Terminal ---
-    kitty # primary terminal emulator
-
     # --- Media & documents ---
     mupdf # lightweight C PDF renderer
     kdePackages.okular # KDE PDF reader

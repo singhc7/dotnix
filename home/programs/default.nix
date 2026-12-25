@@ -2,15 +2,29 @@
 # Copyright (C) 2026  Chahatpreet Singh <c@chahat.dev>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Each program I migrate from ~/dotfiles gets its own file here (Phase 3).
+# Every host imports this set. Desktop-only program modules (e.g. kitty.nix)
+# are imported from each desktop host's home.nix instead.
 
 _:
 
 {
   imports = [
-    ./direnv.nix
-    ./tealdeer.nix
     ./aria2.nix
+    ./bat.nix
+    ./btop.nix
+    ./direnv.nix
+    ./eza.nix
+    ./fzf.nix
+    ./git.nix
     ./mpv.nix
+    ./neovim.nix
+    ./nix-index.nix
+    ./nnn.nix
+    ./scripts.nix
+    ./tealdeer.nix
+    ./tmux.nix
+    ./yt-dlp.nix
+    ./zoxide.nix
+    ./zsh.nix
   ];
 }

@@ -2,9 +2,10 @@
 # Copyright (C) 2026  Chahatpreet Singh <c@chahat.dev>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# The terminal environment I want identical on every machine. As programs get
-# their dotfiles migrated (Phase 3) they move from this list into
-# home/programs/<name>.nix, which installs the package AND its config.
+# Packages that don't need their own dotfile module in home/programs/.
+# Programs that ship with custom config (git, zsh, tmux, neovim, fzf, eza,
+# bat, zoxide, btop, nnn, tealdeer, aria2, yt-dlp, direnv, nix-index) are
+# installed and configured in home/programs/<name>.nix instead.
 
 { lib, pkgs, ... }:
 
@@ -12,28 +13,13 @@
   home.packages =
     with pkgs;
     [
-      # --- Editor & multiplexer ---
-      neovim # main editor, kickstart config in ~/.config/nvim
-      tmux # terminal multiplexer
-
-      # --- File search & navigation ---
+      # --- File search ---
       fd # fast `find`
-      fzf # fuzzy finder for history and files
       ripgrep # fast grep (`rg`)
-      zoxide # smart cd (`z`)
-      bat # cat with syntax highlighting
-      eza # modern `ls` my aliases depend on
-      # `.override` flips compile-time flags: nerd icons for nnn.
-      (nnn.override { withNerdIcons = true; })
 
-      # --- Git ---
-      git
+      # --- Git helpers ---
       pre-commit
       gh # GitHub CLI
-      delta # diff pager used by my gitconfig
-
-      # --- Downloads & media ---
-      yt-dlp # video downloader
 
       # --- Cloud & backup ---
       rclone # cloud sync (my aliases depend on it)
@@ -41,12 +27,11 @@
 
       # --- Misc dev tooling ---
       yamlfmt # YAML formatter by Google
-      # TEMPORARY: still needed while some dotfiles are stowed. Removed in Phase 5.
+      # TEMPORARY: kept until Phase 5 archive of ~/dotfiles.
       stow
 
       # --- General system utilities ---
       htop
-      btop
       unzip
       zip
       p7zip # 7z support (my `extract` function depends on it)
