@@ -1,209 +1,125 @@
 # dotnix
 
-A flake-based multi-OS system configuration targeting **NixOS 26.05 stable** (Linux), **nix-darwin** (macOS), and **standalone Home Manager** (Ubuntu/OCI). It is designed to mirror environment setups between platforms so that the shell, terminal, editor, and tooling feel identical.
+A single-repo, flake-based multi-OS configuration where **Home Manager** owns everything under `$HOME` (CLI tools, dev toolchains, and dotfiles) across **NixOS** (Linux laptop), **nix-darwin** (Apple Silicon Mac), and **standalone Home Manager** (Ubuntu ARM VM on OCI). System layers own only what needs root.
 
 ## Overview
 
 | Feature | Target / Implementation |
 | :--- | :--- |
-| **Channel / Release** | `nixos-26.05` / `release-26.05` (stable) |
-| **Desktop / WM** | GNOME on Wayland (Linux), macOS Native (Darwin), Headless / CLI-only (Ubuntu/OCI) |
-| **Shell** | Zsh + Powerlevel10k + Antidote |
-| **Terminal** | Kitty (Linux, macOS) |
-| **Editor** | Neovim (kickstart-based) |
-| **Multiplexer** | tmux |
-| **File Manager** | `nnn` (built with Nerd Font icons on NixOS) |
+| **Channel / Release** | `nixos-26.11` / `nix-darwin-26.11` / `release-26.11` (stable) |
+| **Desktop / WM** | GNOME on Wayland (NixOS), macOS Native (Darwin), Headless CLI (Ubuntu/OCI) |
+| **User Layer** | Home Manager (NixOS module, nix-darwin module, standalone on OCI) |
+| **Shell** | Zsh + Powerlevel10k + Nix-managed plugins (`autosuggestions`, `syntax-highlighting`, `history-substring-search`, `completions`) |
+| **Terminal** | Kitty (NixOS + macOS, config shared via Home Manager) |
+| **Editor** | Neovim (kickstart Lua config in `home/config/nvim`) |
+| **Multiplexer** | tmux (`C-a` prefix, vi copy mode, popups) |
+| **File Manager** | `nnn` (built with Nerd Font icons + plugins) |
 
 ---
 
 ## Enabled Out of the Box
 
-### Shared Features (Across All Platforms)
-- **Flakes & modern CLI**: Fully enabled by default.
-- **Weekly Garbage Collection**: Prevents `/nix/store` from growing indefinitely.
-- **Store Optimization**: Automatically hard-links identical store paths to save space.
-- **Shared Zsh Environment**: Caches environment loading via Direnv + `nix-direnv` inside `.envrc`.
-- **Fast Lookups**: `nix-index` for "which package provides this binary?" queries, featuring the `,` (comma) runner.
-- **Developer Toolchains**: NodeJS 22, Python 3, Go, Cargo + Rustc, Tree-sitter CLI, Java JDK + Maven + Gradle.
-- **Common CLI Suite**: `fd`, `fzf`, `ripgrep`, `zoxide`, `bat`, `eza`, `tealdeer`, `htop`, `btop`, `stow`, etc.
+### Shared Home Environment ([home/](home))
+Every host imports the same [home/default.nix](home/default.nix):
+- **Managed Programs & Dotfiles** ([home/programs/](home/programs)): `zsh` (with Powerlevel10k & Nix-managed plugins, no `antidote`), `git` + `delta` (SSH commit/tag signing), `tmux`, `neovim`, `fzf`, `eza` (Adwaita darker theme), `bat`, `zoxide`, `btop`, `nnn` (with Nerd Icons & plugins), `tealdeer`, `aria2`, `yt-dlp`, `direnv` + `nix-direnv` (lazy zsh hook), `nix-index`, and personal scripts in `~/.local/bin/scripts`.
+- **Developer Toolchains** ([home/packages/dev.nix](home/packages/dev.nix)): Node.js 22, Python 3, Go, Cargo + Rustc, Tree-sitter CLI, Java JDK + Maven + Gradle, `clang-tools`, `gnumake`, `pkg-config`.
+- **Nix Contributor Toolkit** ([home/packages/nix-tools.nix](home/packages/nix-tools.nix)): `nh`, `nix-output-monitor`, `nvd`, `nixfmt`, `nixpkgs-review`, `nix-update`, `nurl`, `nix-init`, `statix`, `deadnix`, `nix-tree`, `nix-diff`, `nil`.
+- **Common CLI Suite** ([home/packages/cli.nix](home/packages/cli.nix)): `fd`, `ripgrep`, `pre-commit`, `gh`, `rclone`, `borgbackup`, `yamlfmt`, `htop`, archive tools, etc.
 
-### NixOS Specific ([hosts/nixos](file:///Users/chahat/nixos/hosts/nixos))
-- **Kernel & Boot**: `systemd-boot` loader capped at 10 generations to keep the menu tidy.
-- **Performance**: `zram` swap (using 50% RAM with `zstd` compression) and `systemd-oomd` memory watchdog.
-- **Storage**: Weekly SSD trim (`fstrim`).
-- **Laptop Power**: `tlp` daemon configuration tuning CPU scaling governors & policies.
-- **Connectivity**: Bluetooth enabled and set to power on by default.
-- **Clean GNOME**: Excludes bloated default apps (epiphany, geary, yelp, etc.) to keep the installation slim.
-- **Neovim/Mason Integration**: Preconfigured `nix-ld` library paths (e.g. `libstdc++`, `zlib`, `openssl`, etc.) so that Mason-downloaded language servers execute natively without dynamic linking errors.
-- **Nixpkgs Contributor Toolkit**: Built-in contribution tools including `nixpkgs-review`, `nix-update`, `nurl`, `nix-init`, `nixfmt-rfc-style`, `statix`, `deadnix`, and interactive store inspectors like `nix-tree` / `nix-diff`.
-- **File Sync**: Peer-to-peer background folder synchronization via the Syncthing daemon.
+### Shared System Settings ([modules/shared/](modules/shared))
+- **Nix Daemon** ([nix.nix](modules/shared/nix.nix)): Flakes & modern CLI, automatic store optimization, weekly 14-day GC, `allowUnfree = true`.
+- **Fonts** ([fonts.nix](modules/shared/fonts.nix)): JetBrains Mono Nerd Font, Fira Code Nerd Font, Noto Fonts (Unicode, CJK, Color Emoji).
 
-### macOS Specific ([hosts/macbook](file:///Users/chahat/nixos/hosts/macbook))
-- **Lix Package Manager**: Replaces standard C++ Nix for enhanced performance and modern tooling.
-- **Homebrew Integration**: Synchronized via Nix-darwin (`homebrew.enable = true` with `onActivation.cleanup = "zap"`).
-- **Application Isolation**: Enforces GUI app isolation by installing casks to `~/Applications` only.
-- **Casks**: Karabiner-Elements, KeePassXC, Kitty, Thunderbird, LibreOffice, and Antigravity.
-- **Syncthing Service**: Deployed via Homebrew and managed as a launch daemon, automatically restarting on rebuilds only if updated.
-- **Fonts**: Preinstalled JetBrains Mono Nerd Font, Fira Code Nerd Font, Noto Fonts (Unicode, CJK, and Color Emoji).
+### NixOS Laptop ([hosts/nixos/](hosts/nixos) + [modules/nixos/](modules/nixos))
+- **System**: `systemd-boot` (capped at 10 generations), `zram` swap (50% RAM, `zstd`), `systemd-oomd`, weekly SSD `fstrim`, `tlp` power management, Bluetooth auto-power, PipeWire audio, clean GNOME (default bloat excluded), `keyd` keyboard remapping, `nix-ld` for Mason LSP binaries, and Syncthing daemon + firewall rules.
+- **Desktop HM Layer**: Kitty, `mpv`, `mupdf`, `okular`, KeePassXC, Thunderbird, Antigravity Hub, GNOME Tweaks, `dconf-editor`, `android-tools`, GNOME keyring rclone unlock, and laptop `btop` CPU/GPU labels.
 
-### Ubuntu Specific ([hosts/oci](file:///Users/chahat/nixos/hosts/oci))
-- **Standalone Home Manager**: Headless CLI environment targeted for OCI Virtual Machines running Ubuntu.
-- **User Space Isolation**: Safely installs developer tools, toolchains, and shell configurations in `/home/ubuntu` without interfering with system-wide APT packages.
+### macOS Apple Silicon ([hosts/macbook/](hosts/macbook) + [modules/darwin/](modules/darwin))
+- **System**: Lix package manager, launchd weekly GC, declarative Homebrew casks (isolated to `~/Applications`: Antigravity, Adobe Acrobat Pro, Karabiner-Elements, KeePassXC, Kitty, LibreOffice, Thunderbird, Zen) and Syncthing Homebrew service.
+- **Desktop HM Layer**: Shares the entire `home/` tree + Kitty config (`package = null` so Homebrew owns `Kitty.app`), plus `ffmpeg` and `zrok` (IINA replaces `mpv` on macOS).
+
+### Ubuntu ARM VM on OCI ([hosts/oci/](hosts/oci))
+- **Standalone Home Manager**: Headless CLI environment for `/home/ubuntu` importing the same `home/` tree, plus `difftastic`, `syncthing`, and `zrok`.
 
 ---
 
 ## Directory Layout
 
-Home Manager owns everything under `$HOME`; system modules own only what needs root.
-(Migration in progress: NixOS is done, macbook and OCI follow.)
-
 ```
 .
-├── flake.nix                   # Inputs + host outputs (HM wired in as a NixOS module)
+├── flake.nix                   # Inputs + all three host outputs (shared mkHomeModule)
+├── flake.lock                  # Pinned flake revisions
 ├── hosts/
 │   ├── nixos/
 │   │   ├── default.nix         # Host identity: hostname, locale, users, stateVersion
 │   │   ├── hardware-configuration.nix
-│   │   └── home.nix            # Laptop-only HM layer (GUI apps, GNOME tools)
+│   │   └── home.nix            # Laptop HM layer (Linux GUI apps, mpv, kitty, btop labels)
 │   ├── macbook/
-│   │   └── configuration.nix   # macOS nix-darwin configuration (to be migrated)
+│   │   ├── default.nix         # macOS host identity + primaryUser + stateVersion
+│   │   └── home.nix            # Mac HM layer (kitty config, ffmpeg, zrok)
 │   └── oci/
-│       └── home.nix            # Standalone Home Manager (to be migrated to home/)
+│       └── home.nix            # Standalone HM layer (ubuntu, difftastic, syncthing, zrok)
 ├── modules/
-│   ├── shared/nix.nix          # Nix daemon settings (NixOS + darwin)
-│   └── nixos/                  # System-only concerns, one file per topic
-├── home/                       # Shared Home Manager tree, imported by every host
+│   ├── shared/                 # Shared across NixOS + nix-darwin (nix.nix, fonts.nix)
+│   ├── nixos/                  # NixOS system-only modules, one file per topic
+│   └── darwin/                 # nix-darwin system-only modules (Lix, Homebrew)
+├── home/                       # Single source of truth for $HOME on every host
 │   ├── default.nix
 │   ├── packages/               # cli, dev, nix-tools, desktop-linux
-│   └── programs/               # One file per program: package + config
+│   ├── programs/               # One file per program: package + declarative config
+│   └── config/                 # Verbatim assets (nvim Lua, p10k, nnn plugins, btop themes, scripts)
+│       └── LICENSE*            # Separate non-commercial dual license for verbatim dotfiles
 ├── LICENSE                     # GNU AGPL-3.0
-└── README.md                   # This document
+└── README.md
 ```
 
 ---
 
 ## Target Deployments & Commands
 
-Deploy, switch, or build configurations depending on your platform target.
-
 ### 1. NixOS (Linux Laptop)
-- **Target Configuration**: `nixosConfigurations."nixos"`
-- **Module Entrypoint**: [hosts/nixos/default.nix](hosts/nixos/default.nix) (system) + [hosts/nixos/home.nix](hosts/nixos/home.nix) (Home Manager)
-- **Commands**:
-  - **Build & Activate (Recommended)**:
-    ```sh
-    nh os switch .
-    ```
-    *(Or simply `nh os switch` which auto-resolves your host).*
-  - **Build & Activate (Standard)**:
-    ```sh
-    sudo nixos-rebuild switch --flake .#nixos
-    ```
-  - **Build & Set as Boot Default**:
-    ```sh
-    nh os boot .
-    # Or: sudo nixos-rebuild boot --flake .#nixos
-    ```
-  - **Build & Test (Temporarily Apply)**:
-    ```sh
-    nh os test .
-    # Or: sudo nixos-rebuild test --flake .#nixos
-    ```
-  - **Dry-run / Build Only**:
-    ```sh
-    nix build .#nixosConfigurations.nixos.config.system.build.toplevel
-    ```
+Applies **both** system and Home Manager in one command:
+```sh
+nh os switch .
+# Or: sudo nixos-rebuild switch --flake .#nixos
+# Test without setting boot default: nh os test .
+```
 
 ### 2. macOS (nix-darwin)
-- **Target Configuration**: `darwinConfigurations."macbook"`
-- **Module Entrypoint**: [hosts/macbook/configuration.nix](file:///Users/chahat/nixos/hosts/macbook/configuration.nix)
-- **Commands**:
-  - **Build & Switch (Recommended)**:
-    ```sh
-    nh darwin switch .
-    ```
-    *(Or simply `nh darwin switch`).*
-  - **Build & Switch (Standard)**:
-    ```sh
-    darwin-rebuild switch --flake .#macbook
-    ```
-  - **Dry-run / Build Only**:
-    ```sh
-    nix build .#darwinConfigurations.macbook.system
-    ```
+Applies **both** system and Home Manager in one command:
+```sh
+nh darwin switch .
+# Or: darwin-rebuild switch --flake .#macbook
+```
 
 ### 3. Ubuntu / OCI VM (Standalone Home Manager)
-- **Target Configuration**: `homeConfigurations."ubuntu"`
-- **Module Entrypoint**: [hosts/oci/home.nix](file:///Users/chahat/nixos/hosts/oci/home.nix)
-- **Commands**:
-  - **Build & Switch (Recommended)**:
-    ```sh
-    nh home switch .
-    ```
-  - **Build & Switch (Standard)**:
-    ```sh
-    home-manager switch --flake .#ubuntu
-    ```
-  - **Dry-run / Build Only**:
-    ```sh
-    nix build .#homeConfigurations.ubuntu.activationPackage
-    ```
+```sh
+nh home switch .
+# Or: home-manager switch --flake .#ubuntu
+```
 
 ---
 
 ## Maintenance & Upgrades
 
 ### Updating Flake Inputs
-To fetch and lock the latest packages from the pinned `26.05` release branches:
-
 ```sh
-# Update all dependencies
 nix flake update
-
-# Update a specific dependency (e.g., nixpkgs only)
+# Or a single input:
 nix flake lock --update-input nixpkgs
 ```
 
-After updating the lockfile, re-run the corresponding **switch** command for your target host.
-
 ### Garbage Collection & Cleanup
-Nix maintains past configurations so you can roll back at any time. When you are ready to free up disk space:
-
-- **Using Nix Helper (Recommended)**:
-  ```sh
-  nh clean all
-  ```
-- **Using Standard Tools**:
-  ```sh
-  # Clean user profiles
-  nix-collect-garbage -d
-  
-  # Clean system profiles (requires sudo, NixOS only)
-  sudo nix-collect-garbage -d
-  
-  # Optimize store (hardlink duplicates post-cleanup)
-  nix-store --optimise
-  ```
+```sh
+nh clean all
+```
 
 ### Release Upgrades
-To transition system derivations to a new release channel (e.g., `26.05` → `26.11`):
-1. Open [flake.nix](file:///Users/chahat/nixos/flake.nix).
-2. Edit the channel tags in the input URLs:
-   - `nixpkgs.url`: change `nixos-26.05` to `nixos-26.11`.
-   - `darwin.url`: change `nix-darwin-26.05` to `nix-darwin-26.11`.
-   - `home-manager.url`: change `release-26.05` to `release-26.11`.
-3. Run `nix flake update` to lock the new revisions.
-4. Execute the switch commands to perform the upgrade.
-
----
-
-## Companion Dotfiles
-
-This system flake works in tandem with companion dotfiles (e.g. managed via [singhc7/.mac](https://github.com/singhc7/.mac) or similar), stowed directly into `$HOME`. On NixOS, adjust the path variables for shell tools such as `antidote` and `powerlevel10k` to reference their Nix store paths under `/run/current-system/sw/share/` rather than the traditional Homebrew paths.
+Update the release tags in [flake.nix](flake.nix) (`nixos-26.11`, `nix-darwin-26.11`, `release-26.11`), run `nix flake update`, and switch each host.
 
 ---
 
 ## License
 
-Copyright (C) 2026 Chahatpreet Singh.  
-Licensed under the [GNU Affero General Public License v3.0](LICENSE) or, at your option, any later version.
+- Nix configuration (`flake.nix`, `hosts/`, `modules/`, `home/*.nix`, `home/packages/`, `home/programs/`): Copyright (C) 2026 Chahatpreet Singh — licensed under [GNU Affero General Public License v3.0](LICENSE) or later.
+- Verbatim dotfiles under [home/config/](home/config): dual-licensed under CC BY-NC-SA 4.0 / PolyForm Noncommercial 1.0.0 — see [home/config/LICENSE](home/config/LICENSE).

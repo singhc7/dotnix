@@ -27,8 +27,6 @@
 
       # --- Misc dev tooling ---
       yamlfmt # YAML formatter by Google
-      # TEMPORARY: kept until Phase 5 archive of ~/dotfiles.
-      stow
 
       # --- General system utilities ---
       htop

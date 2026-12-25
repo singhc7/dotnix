@@ -79,7 +79,8 @@
 
       # --- Shell / behavior ---
       allow_remote_control = "socket-only";
-      listen_on = "unix:@kitty";
+      # Abstract UNIX sockets (@kitty) are Linux-only; macOS uses a file socket.
+      listen_on = if pkgs.stdenv.hostPlatform.isDarwin then "unix:/tmp/kitty" else "unix:@kitty";
       update_check_interval = 0;
       clipboard_control = "write-clipboard write-primary read-clipboard-ask read-primary-ask";
       allow_hyperlinks = true;

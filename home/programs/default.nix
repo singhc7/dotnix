@@ -2,8 +2,8 @@
 # Copyright (C) 2026  Chahatpreet Singh <c@chahat.dev>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Every host imports this set. Desktop-only program modules (e.g. kitty.nix)
-# are imported from each desktop host's home.nix instead.
+# Every host imports this set. Desktop-only program modules (kitty.nix,
+# mpv.nix) are imported from each desktop host's home.nix instead.
 
 _:
 
@@ -16,7 +16,6 @@ _:
     ./eza.nix
     ./fzf.nix
     ./git.nix
-    ./mpv.nix
     ./neovim.nix
     ./nix-index.nix
     ./nnn.nix

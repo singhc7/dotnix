@@ -333,7 +333,8 @@
     ];
   };
 
-  # Rclone power settings (shared across all hosts; GNOME keyring passphrase on Linux only).
+  # Rclone power settings (shared across all hosts; GNOME keyring passphrase
+  # is set in hosts/nixos/home.nix so headless Linux hosts don't call secret-tool).
   home.sessionVariables = {
     RCLONE_TRANSFERS = "8";
     RCLONE_CHECKERS = "16";
@@ -341,8 +342,5 @@
     RCLONE_DRIVE_USE_TRASH = "true";
     RCLONE_FAST_LIST = "true";
     RCLONE_VFS_CACHE_MODE = "writes";
-  }
-  // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-    RCLONE_PASSWORD_COMMAND = "secret-tool lookup application rclone";
   };
 }

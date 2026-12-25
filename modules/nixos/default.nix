@@ -11,6 +11,7 @@ _:
 {
   imports = [
     ../shared/nix.nix
+    ../shared/fonts.nix
     ./nix.nix
     ./boot.nix
     ./networking.nix
@@ -21,7 +22,6 @@ _:
     ./performance.nix
     ./shell.nix
     ./nix-ld.nix
-    ./fonts.nix
     ./syncthing.nix
     ./keyd.nix
     ./optional-services.nix

@@ -1,5 +1,6 @@
 # dotnix - aria2 (torrent client)
-_: {
+{ pkgs, ... }:
+{
   programs.aria2 = {
     enable = true; # Installs aria2 AND writes ~/.config/aria2/aria2.conf
     settings = {
@@ -19,13 +20,13 @@ _: {
       # Enable disk cache to reduce disk I/O (Default: 16M)
       disk-cache = "64M";
       # Enable memory mapped I/O (Linux only, Default: false)
-      enable-mmap = true;
+      enable-mmap = pkgs.stdenv.hostPlatform.isLinux;
       # Dynamically adjust concurrent downloads (Default: false)
       optimize-concurrent-downloads = true;
       # Continue downloading partially downloaded files (Default: false)
       continue = true;
-      # Pre-allocate file size (reduces disk fragmentation)
-      file-allocation = "falloc";
+      # Pre-allocate file size (falloc is Linux-only; APFS uses none)
+      file-allocation = if pkgs.stdenv.hostPlatform.isLinux then "falloc" else "none";
       # Max overall download/upload speed (0 = unrestricted)
       max-overall-download-limit = 0;
       max-overall-upload-limit = 0;

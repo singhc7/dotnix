@@ -11,10 +11,14 @@
     ../../home
     ../../home/packages/desktop-linux.nix
     ../../home/programs/kitty.nix
+    ../../home/programs/mpv.nix
   ];
 
   home.username = "chahat";
   home.homeDirectory = "/home/chahat";
+
+  # Inject rclone passphrase via GNOME Keyring (desktop Linux only).
+  home.sessionVariables.RCLONE_PASSWORD_COMMAND = "secret-tool lookup application rclone";
 
   # Laptop-specific hardware labels for btop
   programs.btop.settings = {

@@ -25,7 +25,7 @@
     # My macOS system management tool (pinned to match 26.11 stable)
     darwin = {
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
-      # I want to force nix-darwin to use my nixpkgs input instead of downloading its own
+      # Force nix-darwin to use my nixpkgs input instead of downloading its own
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -39,67 +39,68 @@
 
   outputs =
     {
-      self,
       nixpkgs,
       darwin,
       home-manager,
       ...
     }@inputs:
+    let
+      # Shared Home Manager module settings for NixOS and nix-darwin hosts.
+      mkHomeModule = user: hostHome: {
+        home-manager = {
+          # Reuse the system's pkgs (and its allowUnfree) instead of evaluating nixpkgs twice.
+          useGlobalPkgs = true;
+          # Install HM packages into /etc/profiles/per-user/<user> (on PATH for all sessions).
+          useUserPackages = true;
+          # If HM would overwrite an unmanaged file, back it up to *.hm-bak instead of failing.
+          backupFileExtension = "hm-bak";
+          extraSpecialArgs = { inherit inputs; };
+          users.${user} = import hostHome;
+        };
+      };
+    in
     {
-
       # ============================================================
       # LINUX (NixOS)
       # ============================================================
-      # I build this config with: nh os switch
-      # One switch applies BOTH the system and my Home Manager environment.
+      # Build & activate (system + Home Manager): nh os switch .
       nixosConfigurations."nixos" = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = { inherit inputs; };
         modules = [
-          ./hosts/nixos # system layer (imports hardware + modules/nixos)
-
+          ./hosts/nixos
           home-manager.nixosModules.home-manager
-          {
-            home-manager = {
-              # Use the system's pkgs (and its allowUnfree) instead of a second nixpkgs eval.
-              useGlobalPkgs = true;
-              # Install HM packages into /etc/profiles/per-user/chahat (on PATH for all sessions).
-              useUserPackages = true;
-              # If HM would overwrite an unmanaged file, move it to *.hm-bak instead of failing.
-              backupFileExtension = "hm-bak";
-              extraSpecialArgs = { inherit inputs; };
-              users.chahat = import ./hosts/nixos/home.nix;
-            };
-          }
-        ];
-      };
-
-      # ============================================================
-      # UBUNTU (Standalone Home Manager on OCI)
-      # ============================================================
-      # I build this config with: home-manager switch --flake .#ubuntu
-      homeConfigurations."ubuntu" = home-manager.lib.homeManagerConfiguration {
-        # I need to specify the architecture of my OCI VM instance (ARM is aarch64-linux)
-        pkgs = nixpkgs.legacyPackages."aarch64-linux";
-        # I can pass inputs down to the modules if I ever need to reference them in home.nix
-        extraSpecialArgs = { inherit inputs; };
-        modules = [
-          ./hosts/oci/home.nix
+          (mkHomeModule "chahat" ./hosts/nixos/home.nix)
         ];
       };
 
       # ============================================================
       # macOS (nix-darwin)
       # ============================================================
-      # I build this config with: nh darwin switch
-      # The key "macbook" here needs to match my target hostname or my build command target
+      # Build & activate (system + Home Manager): nh darwin switch .
       darwinConfigurations."macbook" = darwin.lib.darwinSystem {
         system = "aarch64-darwin";
+        specialArgs = { inherit inputs; };
         modules = [
-          # This points directly to my isolated macOS user-level configuration
-          ./hosts/macbook/configuration.nix
+          ./hosts/macbook
+          home-manager.darwinModules.home-manager
+          (mkHomeModule "chahat" ./hosts/macbook/home.nix)
         ];
       };
 
+      # ============================================================
+      # UBUNTU (Standalone Home Manager on OCI ARM VM)
+      # ============================================================
+      # Build & activate: nh home switch .  (or: home-manager switch --flake .#ubuntu)
+      homeConfigurations."ubuntu" = home-manager.lib.homeManagerConfiguration {
+        pkgs = import nixpkgs {
+          system = "aarch64-linux";
+          config.allowUnfree = true;
+        };
+        extraSpecialArgs = { inherit inputs; };
+        modules = [
+          ./hosts/oci/home.nix
+        ];
+      };
     };
 }
