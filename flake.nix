@@ -29,7 +29,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # I'll add the Home Manager input for my user environments (standalone on OCI VM)
+    # Home Manager owns my user environment on every host:
+    # NixOS module (laptop), nix-darwin module (macbook), standalone (OCI VM)
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -50,12 +51,26 @@
       # LINUX (NixOS)
       # ============================================================
       # I build this config with: nh os switch
+      # One switch applies BOTH the system and my Home Manager environment.
       nixosConfigurations."nixos" = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
+        specialArgs = { inherit inputs; };
         modules = [
-          # I updated these paths to reflect my new host-based directory structure
-          ./hosts/nixos/hardware-configuration.nix
-          ./hosts/nixos/configuration.nix
+          ./hosts/nixos # system layer (imports hardware + modules/nixos)
+
+          home-manager.nixosModules.home-manager
+          {
+            home-manager = {
+              # Use the system's pkgs (and its allowUnfree) instead of a second nixpkgs eval.
+              useGlobalPkgs = true;
+              # Install HM packages into /etc/profiles/per-user/chahat (on PATH for all sessions).
+              useUserPackages = true;
+              # If HM would overwrite an unmanaged file, move it to *.hm-bak instead of failing.
+              backupFileExtension = "hm-bak";
+              extraSpecialArgs = { inherit inputs; };
+              users.chahat = import ./hosts/nixos/home.nix;
+            };
+          }
         ];
       };
 

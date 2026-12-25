@@ -54,18 +54,28 @@ A flake-based multi-OS system configuration targeting **NixOS 26.05 stable** (Li
 
 ## Directory Layout
 
+Home Manager owns everything under `$HOME`; system modules own only what needs root.
+(Migration in progress: NixOS is done, macbook and OCI follow.)
+
 ```
 .
-├── flake.lock                  # Lockfile pinning flake input dependencies
-├── flake.nix                   # Root system flake defining configurations & systems
-├── hosts/                      # Host configurations
-│   ├── macbook/
-│   │   └── configuration.nix   # macOS nix-darwin configuration
+├── flake.nix                   # Inputs + host outputs (HM wired in as a NixOS module)
+├── hosts/
 │   ├── nixos/
-│   │   ├── configuration.nix   # NixOS laptop configuration
-│   │   └── hardware-configuration.nix # Hardware scan properties
+│   │   ├── default.nix         # Host identity: hostname, locale, users, stateVersion
+│   │   ├── hardware-configuration.nix
+│   │   └── home.nix            # Laptop-only HM layer (GUI apps, GNOME tools)
+│   ├── macbook/
+│   │   └── configuration.nix   # macOS nix-darwin configuration (to be migrated)
 │   └── oci/
-│       └── home.nix            # Standalone Home Manager configuration (Ubuntu)
+│       └── home.nix            # Standalone Home Manager (to be migrated to home/)
+├── modules/
+│   ├── shared/nix.nix          # Nix daemon settings (NixOS + darwin)
+│   └── nixos/                  # System-only concerns, one file per topic
+├── home/                       # Shared Home Manager tree, imported by every host
+│   ├── default.nix
+│   ├── packages/               # cli, dev, nix-tools, desktop-linux
+│   └── programs/               # One file per program: package + config
 ├── LICENSE                     # GNU AGPL-3.0
 └── README.md                   # This document
 ```
@@ -78,7 +88,7 @@ Deploy, switch, or build configurations depending on your platform target.
 
 ### 1. NixOS (Linux Laptop)
 - **Target Configuration**: `nixosConfigurations."nixos"`
-- **Module Entrypoint**: [hosts/nixos/configuration.nix](file:///Users/chahat/nixos/hosts/nixos/configuration.nix)
+- **Module Entrypoint**: [hosts/nixos/default.nix](hosts/nixos/default.nix) (system) + [hosts/nixos/home.nix](hosts/nixos/home.nix) (Home Manager)
 - **Commands**:
   - **Build & Activate (Recommended)**:
     ```sh
