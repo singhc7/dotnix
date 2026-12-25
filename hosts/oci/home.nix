@@ -29,6 +29,9 @@
   home.username = "ubuntu";
   home.homeDirectory = "/home/ubuntu";
 
+  # Display an orange "oci" badge in the Powerlevel10k prompt (works inside tmux too).
+  home.sessionVariables.P10K_HOST_TAG = "oci";
+
   # Let standalone Home Manager manage its own CLI alongside `nh home switch`.
   programs.home-manager.enable = true;
 

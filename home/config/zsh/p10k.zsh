@@ -17,6 +17,7 @@
 
   # ---------- Segments ----------
   typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(
+    host_badge
     dir
     vcs
     newline
@@ -37,6 +38,20 @@
   typeset -g POWERLEVEL9K_EMPTY_LINE_LEFT_PROMPT_FIRST_SEGMENT_END_SYMBOL='%{%}'
   typeset -g POWERLEVEL9K_PROMPT_ADD_NEWLINE=true
   typeset -g POWERLEVEL9K_DISABLE_HOT_RELOAD=true
+
+  # ---------- Host badge (OCI / SSH only) ----------
+  # Invisible on local machines. Shows an orange powerline pill whenever
+  # P10K_HOST_TAG is set (e.g. "oci" in hosts/oci/home.nix) or over SSH.
+  typeset -g POWERLEVEL9K_HOST_BADGE_BACKGROUND=208
+  typeset -g POWERLEVEL9K_HOST_BADGE_FOREGROUND=0
+  typeset -g POWERLEVEL9K_HOST_BADGE_LEFT_SEGMENT_SEPARATOR=$'\uE0B0 '
+  function prompt_host_badge() {
+    local label="${P10K_HOST_TAG:-}"
+    if [[ -z "$label" && -n "${SSH_CONNECTION:-}" ]]; then
+      label="${HOST%%.*}"
+    fi
+    [[ -n "$label" ]] && p10k segment -t " %B${label}%b "
+  }
 
   # ---------- Prompt char (❯) ----------
   typeset -g POWERLEVEL9K_PROMPT_CHAR_BACKGROUND=
